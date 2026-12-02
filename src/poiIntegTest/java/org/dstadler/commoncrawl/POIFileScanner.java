@@ -55,17 +55,7 @@ class POIFileScanner {
      * @throws IOException If determining the file-type fails
      */
     public static Collection<Map.Entry<String, FileHandler>> scan(File rootDir) throws IOException {
-        DirectoryScanner scanner = new DirectoryScanner();
-        scanner.setBasedir(rootDir);
-
-        scanner.setExcludes(TestAllFiles.SCAN_EXCLUDES);
-
-        System.out.println("Scanning for files in " + rootDir);
-
-        scanner.scan();
-
-        String[] includedFiles = scanner.getIncludedFiles();
-        System.out.println("Handling " + includedFiles.length + " files");
+        String[] includedFiles = getIncludedFiles(rootDir);
 
         List<Map.Entry<String, FileHandler>> files = new ArrayList<>();
 		int count = 0;
@@ -89,6 +79,37 @@ class POIFileScanner {
         System.out.println();
 
         return files;
+    }
+
+    protected static String[] getIncludedFiles(File rootDir) {
+        DirectoryScanner scanner = new DirectoryScanner() {
+            int called = 0;
+
+            @Override
+            protected boolean isSelected(String name, File file) {
+                called++;
+
+                if (called % 1000 == 0) {
+                    System.out.print(".");
+                    if (called % 80_000  == 0) {
+                        System.out.println();
+                    }
+                }
+                return super.isSelected(name, file);
+            }
+        };
+        scanner.setBasedir(rootDir);
+
+        scanner.setExcludes(TestAllFiles.SCAN_EXCLUDES);
+
+        System.out.println("Scanning for files in " + rootDir);
+
+        scanner.scan();
+
+        System.out.println();
+        System.out.println("Handling " + scanner.getIncludedFilesCount() + " files");
+
+        return scanner.getIncludedFiles();
     }
 
     private static final boolean IGNORE_SCRATCHPAD = false;

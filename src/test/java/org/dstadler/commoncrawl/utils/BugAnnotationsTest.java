@@ -134,7 +134,7 @@ public class BugAnnotationsTest {
         assertEquals("java.lang.IllegalStateException: Category and values must have the same point count, but had * categories and * values.",
                 replacement);
 
-        replacement = BugAnnotations.getReplacement("o.a.p.ss.formula.eval.NotImplementedException: Error evaluating cell 'MainDisplay (2)'!B2");
+        replacement = BugAnnotations.getReplacement("org.apache.poi.ss.formula.eval.NotImplementedException: Error evaluating cell 'MainDisplay (2)'!B2");
         assertEquals("o.a.p.ss.formula.eval.NotImplementedException: Error evaluating cell *",
                 replacement);
 
@@ -146,7 +146,7 @@ public class BugAnnotationsTest {
         assertEquals("java.lang.IllegalArgumentException: column index may not be negative, but had *",
                 replacement);
 
-        replacement = BugAnnotations.getReplacement("o.a.p.ss.formula.FormulaParseException: The column doesn't exist in table ProjectTimelineData");
+        replacement = BugAnnotations.getReplacement("org.apache.poi.ss.formula.FormulaParseException: The column doesn't exist in table ProjectTimelineData");
         assertEquals("o.a.p.ss.formula.FormulaParseException: The column doesn't exist in table *",
                 replacement);
 
@@ -154,11 +154,11 @@ public class BugAnnotationsTest {
         assertEquals("o.a.p.ss.formula.FormulaParseException: The column doesn't exist in table *",
                 replacement);
 
-        replacement = BugAnnotations.getReplacement("o.a.p.ss.formula.FormulaParseException: The column doesn't exist in table PAYE");
+        replacement = BugAnnotations.getReplacement("org.apache.poi.ss.formula.FormulaParseException: The column doesn't exist in table PAYE");
         assertEquals("o.a.p.ss.formula.FormulaParseException: The column doesn't exist in table *",
                 replacement);
 
-        replacement = BugAnnotations.getReplacement("o.a.p.ss.formula.FormulaParseException: Illegal table name: 'tblRenda'");
+        replacement = BugAnnotations.getReplacement("org.apache.poi.ss.formula.FormulaParseException: Illegal table name: 'tblRenda'");
         assertEquals("o.a.p.ss.formula.FormulaParseException: Illegal table name: *",
                 replacement);
 
@@ -184,6 +184,10 @@ public class BugAnnotationsTest {
 
         replacement = BugAnnotations.getReplacement("java.lang.IllegalStateException: Failed to evaluate cell: 'Cumulative Defaults (2)'!B7, value: B6+'Collateral Tables '!E9/350000000");
         assertEquals("java.lang.IllegalStateException: Failed to evaluate cell: *, value: *",
+                replacement);
+
+        replacement = BugAnnotations.getReplacement("org.apache.poi.util.RecordFormatException: Tried to allocate an array of length 6,012,916, but the maximum length for this record type is 1,000,000. If the file is not corrupt and not large, please open an issue on bugzilla to request increasing the maximum allowable size for this record type. You can set a higher override value with IOUtils.setByteArrayMaxOverride().");
+        assertEquals("o.a.p.util.RecordFormatException: Tried to allocate an array of length *, but the maximum length for this record type is *",
                 replacement);
     }
 

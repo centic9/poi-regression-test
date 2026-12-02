@@ -8,19 +8,19 @@ import org.apache.commons.lang3.time.FastDateFormat;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.poi.stress.BaseIntegrationTest;
 import org.apache.poi.stress.FileHandler;
+import org.apache.xmlbeans.impl.values.NamespaceContext;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.Writer;
 import java.util.Date;
-import java.util.Iterator;
-import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static com.google.common.base.Preconditions.checkNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Runnable for testing one file.
@@ -63,6 +63,11 @@ public final class FileHandlingRunnable implements Runnable {
 
         Thread.currentThread().setName(file);
 
+        // clear all thread locals to avoid memory leaks when threads are stopped forcefully
+        // it seems sometimes memory is left over or reused in Java 17 when we call Thread.stop()
+        org.apache.poi.util.ThreadLocalUtil.clearAllThreadLocals();
+        org.apache.xmlbeans.ThreadLocalUtil.clearAllThreadLocals();
+
         System.out.println("Running file " + file + " using " + fileHandler.getClass().getSimpleName());
 
         BaseIntegrationTest main = new BaseIntegrationTest(rootDir, file, fileHandler);
@@ -79,6 +84,9 @@ public final class FileHandlingRunnable implements Runnable {
             writeResult(resultWriter, file, null, false, System.currentTimeMillis() - fileStart);
 
             printInfo(localCount, "");
+
+            assertNull(NamespaceContext.getCurrent(),
+                    "Expected all items on the stack to be consumed, but the namespace-stack still had items.");
         } catch (Throwable e) {
             failed.incrementAndGet();
             writeResult(resultWriter, file, e, false, -1);
@@ -150,23 +158,27 @@ public final class FileHandlingRunnable implements Runnable {
         }
     }
 
-    protected static void stopThread(Writer resultWriter, Iterator<Map.Entry<String, Pair<Long, Thread>>> iterator, String file, Thread thread) throws InterruptedException {
+    protected static void stopThread(Writer resultWriter, Runnable remove,
+                                     String file, Thread thread, Throwable e) throws InterruptedException {
         thread.interrupt();
 
         // allow some time to stop
-        Thread.sleep(2000);
+        for (int i = 0; i < 20; i++) {
+            Thread.sleep(100);
+            if (!thread.isAlive()) {
+                break;
+            }
+        }
 
-        killThread(resultWriter, iterator, file, thread);
-    }
-
-    protected static void killThread(Writer resultWriter, Iterator<Map.Entry<String, Pair<Long, Thread>>> iterator, String file, Thread thread) {
         // forcefully kill it
         //noinspection deprecation
-        thread.stop();
+        if (thread.isAlive()) {
+            thread.stop();
+        }
 
         // then remove it from the list
-        iterator.remove();
+        remove.run();
 
-        writeResult(resultWriter, file, null, true, -1);
+        writeResult(resultWriter, file, e, true, -1);
     }
 }

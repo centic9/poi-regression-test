@@ -28,7 +28,7 @@
 
 			<!-- avoid large detachments at the end -->
 			<property name="openjpa.AutoDetach" value="commit,close,nontx-read"/>
-            <!-- property name="openjpa.RuntimeUnenhancedClasses" value="supported"/ -->
+            <property name="openjpa.RuntimeUnenhancedClasses" value="supported"/>
         </properties>
     </persistence-unit>
 
@@ -56,7 +56,7 @@
 			<property name="openjpa.jdbc.MappingDefaults"
 				value="ForeignKeyDeleteAction=restrict, JoinForeignKeyDeleteAction=restrict"/>
 
-            <!-- property name="openjpa.RuntimeUnenhancedClasses" value="supported"/ -->
+            <property name="openjpa.RuntimeUnenhancedClasses" value="supported"/>
         </properties>
     </persistence-unit>
 </persistence>

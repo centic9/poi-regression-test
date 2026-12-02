@@ -8,10 +8,14 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.List;
 import java.util.Map;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class POIFileScannerTest {
     private final static File ROOT_DIR = new File("src/testpoi/resources");
@@ -38,5 +42,15 @@ public class POIFileScannerTest {
     public void test() throws IOException {
         Collection<Map.Entry<String, FileHandler>> scan = POIFileScanner.scan(ROOT_DIR);
         assertEquals(3, scan.size(), "There are 3 files in the src/testpoi/resources directory");
+    }
+
+    @Test
+    public void testGetIncludedFiles() {
+        String[] includedFiles = POIFileScanner.getIncludedFiles(new File("."));
+        assertNotNull(includedFiles);
+        assertTrue(includedFiles.length > 0);
+
+        List<String> list = Arrays.asList(includedFiles);
+        assertTrue(list.contains("build.gradle"), "Had: " + list.size());
     }
 }

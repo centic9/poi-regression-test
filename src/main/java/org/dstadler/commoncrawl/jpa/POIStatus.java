@@ -62,7 +62,8 @@ import com.google.common.base.Preconditions;
 		"exceptionStacktrace530RC1","exceptionText530RC1","poi530RC1",
 		"exceptionStacktrace540RC1","exceptionText540RC1","poi540RC1",
 		"exceptionStacktrace541RC1","exceptionText541RC1","poi541RC1",
-		"exceptionStacktrace550RC1","exceptionText550RC1","poi550RC1" })
+		"exceptionStacktrace550RC1","exceptionText550RC1","poi550RC1",
+		"exceptionStacktrace600RC1","exceptionText600RC1","poi600RC1" })
 @Entity
 public class POIStatus extends Base {
 	@JsonProperty
@@ -700,6 +701,24 @@ public class POIStatus extends Base {
 	@Basic
 	private long duration550RC1;
 
+	@JsonProperty
+	@Basic
+	private FileStatus poi600RC1;
+
+	@JsonProperty
+	@Basic
+	@Column(length = FileURL.URL_MAX_LENGTH)
+	private String exceptionText600RC1;
+
+	@JsonProperty
+	@Basic
+	@Column(length = FileURL.URL_MAX_LENGTH)
+	private String exceptionStacktrace600RC1;
+
+	@JsonProperty
+	@Basic
+	private long duration600RC1;
+
 	public POIStatus() {
 		super();
 	}
@@ -1031,6 +1050,14 @@ public class POIStatus extends Base {
 		this.poi550RC1 = poi550RC1;
 	}
 
+	public FileStatus getPoi600RC1() {
+		return poi600RC1;
+	}
+
+	public void setPoi600RC1(FileStatus poi600RC1) {
+		this.poi600RC1 = poi600RC1;
+	}
+
 	public void setByVersion(String version, ResultItem item) {
 		final FileStatus status;
 		if(item.isTimeout() ||
@@ -1232,6 +1259,11 @@ public class POIStatus extends Base {
 			exceptionText550RC1 = StringUtils.abbreviate(item.getExceptionText(), FileURL.URL_MAX_LENGTH);
 			exceptionStacktrace550RC1 = StringUtils.abbreviate(item.getExceptionStacktrace(), FileURL.URL_MAX_LENGTH);
 			duration550RC1 = item.getDuration();
+		} else if (version.contains("6.0.0-RC1")) {
+			this.poi600RC1 = status;
+			exceptionText600RC1 = StringUtils.abbreviate(item.getExceptionText(), FileURL.URL_MAX_LENGTH);
+			exceptionStacktrace600RC1 = StringUtils.abbreviate(item.getExceptionStacktrace(), FileURL.URL_MAX_LENGTH);
+			duration600RC1 = item.getDuration();
 		} else {
 			throw new IllegalStateException("Unknown version found: " + version);
 		}

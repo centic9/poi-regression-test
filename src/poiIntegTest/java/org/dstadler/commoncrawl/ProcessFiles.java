@@ -4,6 +4,7 @@ import org.apache.commons.lang3.time.FastDateFormat;
 import org.apache.commons.lang3.tuple.Pair;
 import org.apache.poi.Version;
 import org.apache.poi.stress.FileHandler;
+import org.jspecify.annotations.NonNull;
 
 import java.io.File;
 import java.io.FileWriter;
@@ -58,8 +59,9 @@ public class ProcessFiles {
         try (Writer resultWriter = new FileWriter(resultFile, true)) {
             FileHandlingRunnable.filesCount = files.size();
 
-            ExecutorService executor = Executors.newFixedThreadPool(NUMBER_OF_THREADS);
-            ScheduledExecutorService memoryChecker = Executors.newScheduledThreadPool(1);
+            final ThreadFactory tf = Executors.defaultThreadFactory();
+            ExecutorService executor = Executors.newFixedThreadPool(NUMBER_OF_THREADS, new DaemonThreadFactory(tf));
+            ScheduledExecutorService memoryChecker = Executors.newScheduledThreadPool(1, new DaemonThreadFactory(tf));
 
             long start = System.currentTimeMillis();
 
@@ -199,7 +201,8 @@ public class ProcessFiles {
             Map.Entry<String, Pair<Long, Thread>> entry = iterator.next();
             if (entry.getValue().getKey() < (System.currentTimeMillis() - TimeUnit.MINUTES.toMillis(5))) {
                 System.out.println("Stopping processing for file " + entry.getKey() + " due to timeout: " + e);
-                FileHandlingRunnable.stopThread(resultWriter, iterator, entry.getKey(), entry.getValue().getValue());
+                FileHandlingRunnable.stopThread(resultWriter, iterator::remove, entry.getKey(),
+                        entry.getValue().getValue(), null);
             }
         }
     }
@@ -210,7 +213,23 @@ public class ProcessFiles {
         if(iterator.hasNext()) {
             Entry<String, Pair<Long, Thread>> entry = iterator.next();
             System.out.println("Stopping processing for file " + entry.getKey() + " due to memory shortage: " + e);
-            FileHandlingRunnable.stopThread(resultWriter, iterator, entry.getKey(), entry.getValue().getValue());
+            FileHandlingRunnable.stopThread(resultWriter, iterator::remove, entry.getKey(),
+                    entry.getValue().getValue(), e);
+        }
+    }
+
+    private static class DaemonThreadFactory implements ThreadFactory {
+        private final ThreadFactory tf;
+
+        public DaemonThreadFactory(ThreadFactory tf) {
+            this.tf = tf;
+        }
+
+        @Override
+        public Thread newThread(@NonNull Runnable r) {
+            Thread th = tf.newThread(r);
+            th.setDaemon(true);
+            return th;
         }
     }
 }

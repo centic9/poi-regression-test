@@ -7,8 +7,8 @@ buildscript {
     }
     dependencies {
         // replace with local version to support newer Gradle
-        //classpath 'com.radcortez.gradle:openjpa-gradle-plugin:3.2.0'
-        classpath files('lib/openjpa-gradle-plugin-4.1.1.jar')
+        //classpath 'com.radcortez.gradle:openjpa-gradle-plugin:4.2.0'
+        classpath files('lib/openjpa-gradle-plugin-4.2.0.jar')
         classpath 'org.apache.openjpa:openjpa:4.2.0'
     }
 }
@@ -19,7 +19,7 @@ apply plugin: 'openjpa'
 
 java {
     toolchain {
-        sourceCompatibility = JavaVersion.VERSION_21
+        sourceCompatibility = JavaVersion.VERSION_17
     }
 }
 
@@ -48,7 +48,7 @@ new File(ext.poiDir + "/build.xml").eachLine{ line ->
 
 // this is the version that is used in the database for this run
 // make sure to update classes POIStatus and Report to handle this version correctly
-def poiVersionRC = '-5.5.0-RC1'
+def poiVersionRC = '-6.0.0-RC1'
 
 //provide defaults so we do not need to specify them always
 if (!project.hasProperty('resultFile')) {
@@ -108,8 +108,8 @@ dependencies {
     implementation 'org.apache.openjpa:openjpa:4.2.0'
     runtimeOnly 'org.apache.commons:commons-dbcp2:2.14.0'
     runtimeOnly 'org.apache.commons:commons-pool2:2.13.1'
-    implementation 'org.apache.derby:derbynet:10.17.1.0'
-    runtimeOnly 'org.apache.derby:derbyclient:10.17.1.0'
+    implementation 'org.apache.derby:derbynet:10.16.1.1'
+    runtimeOnly 'org.apache.derby:derbyclient:10.16.1.1'
 
     // use the desired version of POI
 
@@ -132,21 +132,23 @@ dependencies {
     implementation files('/tmp/dist.apache.org/repos/dist/dev/poi/' + poiVersion + poiVersionRC + '/maven/poi-scratchpad/poi-scratchpad-' + poiVersion + '.jar')*/
 
     // Testing with latest trunk-POI
-    implementation files(poiDir + '/lib/main/commons-codec-1.19.0.jar')
+    implementation files(poiDir + '/lib/main/commons-codec-1.22.1.jar')
     implementation files(poiDir + '/lib/main/commons-collections4-4.5.0.jar')
+    implementation files(poiDir + '/lib/main/commons-io-2.22.0.jar')
     implementation files(poiDir + '/lib/main/commons-math3-3.6.1.jar')
     implementation files(poiDir + '/lib/main/SparseBitSet-1.3.jar')
-    implementation files(poiDir + '/lib/main/log4j-api-2.24.3.jar')
-    implementation files(poiDir + '/lib/main-tests/log4j-core-2.24.3.jar')
-    implementation files(poiDir + '/lib/main-tests/junit-jupiter-api-5.13.4.jar')
-    implementation files(poiDir + '/lib/main-tests/junit-jupiter-engine-5.13.4.jar')
-    implementation files(poiDir + '/lib/main-tests/junit-jupiter-params-5.13.4.jar')
-    implementation files(poiDir + '/lib/main-tests/junit-platform-commons-1.13.4.jar')
-    implementation files(poiDir + '/lib/main-tests/junit-platform-engine-1.13.4.jar')
-    implementation files(poiDir + '/lib/main-tests/junit-platform-launcher-1.13.4.jar')
+    implementation files(poiDir + '/lib/main/log4j-api-2.26.0.jar')
+    implementation files(poiDir + '/lib/main-tests/log4j-core-2.26.1.jar')
+    implementation files(poiDir + '/lib/main-tests/junit-jupiter-api-6.1.3.jar')
+    implementation files(poiDir + '/lib/main-tests/junit-jupiter-engine-6.1.3.jar')
+    implementation files(poiDir + '/lib/main-tests/junit-jupiter-params-6.1.3.jar')
+    implementation files(poiDir + '/lib/main-tests/junit-platform-commons-6.1.3.jar')
+    implementation files(poiDir + '/lib/main-tests/junit-platform-engine-6.1.3.jar')
+    implementation files(poiDir + '/lib/main-tests/junit-platform-launcher-6.1.3.jar')
     implementation files(poiDir + '/lib/main-tests/opentest4j-1.2.0.jar')
     implementation files(poiDir + '/lib/ooxml/commons-compress-1.28.0.jar')
-    implementation files(poiDir + '/lib/ooxml/xmlbeans-5.3.0.jar')
+    implementation files(poiDir + '/lib/ooxml/commons-lang3-3.18.0.jar')
+    implementation files(poiDir + '/lib/ooxml/xmlbeans-5.4.1.jar')
     implementation files(poiDir + '/lib/ooxml-batik/batik-anim-1.19.jar')
     implementation files(poiDir + '/lib/ooxml-batik/batik-awt-util-1.19.jar')
     implementation files(poiDir + '/lib/ooxml-batik/batik-bridge-1.19.jar')
@@ -263,6 +265,7 @@ tasks.register('processFiles', JavaExec) {
 
             // see XMLBEANS-525:
             // '-Dxbean.disable.locking=true',
+            //'-XX:+HeapDumpOnOutOfMemoryError', '-XX:HeapDumpPath=/tmp',
 
             // https://logging.apache.org/log4j/2.x/manual/configuration.html#AutomaticConfiguration
             '-Dlog4j2.configurationFile=src/main/resources/log4j2.xml',

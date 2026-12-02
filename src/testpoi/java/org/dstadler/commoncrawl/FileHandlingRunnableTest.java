@@ -10,16 +10,22 @@ import org.junit.jupiter.api.Test;
 
 import java.io.IOException;
 import java.io.StringWriter;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicInteger;
 
-public class FileHandlingRunnableTest {
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+class FileHandlingRunnableTest {
 	@BeforeAll
-	public static void setUpClass() throws IOException {
+	static void setUpClass() throws IOException {
 		LoggingUtils.configureLog4j2();
 	}
 
 	@Test
-    public void testPrintInfo() {
+    void testPrintInfo() {
         FileHandler handler = new OPCFileHandler();
         FileHandlingRunnable runnable = new FileHandlingRunnable(100, "testfile", handler, null, null);
         runnable.printInfo(1, ", some text");
@@ -34,7 +40,23 @@ public class FileHandlingRunnableTest {
     }
 
     @Test
-    public void testFailingFile() {
+    void testFile() {
+        int failed = FileHandlingRunnable.failed.get();
+
+        FileHandler handler = new XSSFFileHandler();
+        FileHandlingRunnable runnable = new FileHandlingRunnable(0,
+                "src/testpoi/resources/sample.xlsx",
+                handler, new StringWriter(), null);
+        runnable.run();
+
+        assertEquals(failed, FileHandlingRunnable.failed.get(),
+                "The file should not have failed, but count of failed files did increase");
+    }
+
+    @Test
+    void testFailingFile() {
+        int failed = FileHandlingRunnable.failed.get();
+
         FileHandler handler = new XSSFFileHandler();
         FileHandlingRunnable runnable = new FileHandlingRunnable(0,
                 // simply run with any file so we check that no exception is
@@ -42,11 +64,14 @@ public class FileHandlingRunnableTest {
                 "src/test/resources/test.vm",
                 handler, new StringWriter(), null);
         runnable.run();
+
+        assertEquals(failed + 1, FileHandlingRunnable.failed.get(),
+                "The file should have failed, but count of failed files did not match");
     }
 
 	@Disabled("Only works when test-corpus is available")
     @Test
-    public void testFile() {
+    void testCorpusFile() {
         FileHandler handler = new XSLFFileHandler();
         FileHandlingRunnable runnable = new FileHandlingRunnable(0,
                 // simply run with any file so we check that no exception is
@@ -54,5 +79,67 @@ public class FileHandlingRunnableTest {
                 "/opt/CommonCrawl/download/binaries.templates.cdn.office.net_support_templates_fr-fr_tf56227732_win32.potx",
                 handler, new StringWriter(), null);
         runnable.run();
+    }
+
+    @Test
+    void testStopThreadInterrupt() throws IOException, InterruptedException {
+        AtomicInteger called = new AtomicInteger();
+        CountDownLatch latch = new CountDownLatch(1);
+        Thread t = new Thread(() -> {
+            try {
+                latch.countDown();
+
+                Thread.sleep(30_000);
+            } catch (InterruptedException e) {
+                System.out.println("Expected interrupt, stopping: " + e);
+            }
+        });
+        t.start();
+
+        // wait for thread to start
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+
+        try (StringWriter writer = new StringWriter()) {
+            FileHandlingRunnable.stopThread(writer, called::incrementAndGet, "somefile",
+                    t, null);
+
+            assertEquals(1, called.get());
+            writer.flush();
+            assertEquals("{\"fileName\":\"somefile\",\"timeout\":true,\"duration\":-1}\n", writer.toString());
+        }
+
+        assertFalse(t.isAlive());
+    }
+
+    @Test
+    void testStopThreadStopped() throws IOException, InterruptedException {
+        AtomicInteger called = new AtomicInteger();
+        CountDownLatch latch = new CountDownLatch(1);
+        Thread t = new Thread(() -> {
+                latch.countDown();
+
+                while (true) {
+                    try {
+                        Thread.sleep(30_000);
+                    } catch (InterruptedException e) {
+                        System.out.println("Expected interrupt, continuing: " + e);
+                    }
+                }
+        });
+        t.start();
+
+        // wait for thread to start
+        assertTrue(latch.await(5, TimeUnit.SECONDS));
+
+        try (StringWriter writer = new StringWriter()) {
+            FileHandlingRunnable.stopThread(writer, called::incrementAndGet, "somefile",
+                    t, null);
+
+            assertEquals(1, called.get());
+            writer.flush();
+            assertEquals("{\"fileName\":\"somefile\",\"timeout\":true,\"duration\":-1}\n", writer.toString());
+        }
+
+        assertFalse(t.isAlive());
     }
 }

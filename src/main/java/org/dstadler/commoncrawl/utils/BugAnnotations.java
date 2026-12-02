@@ -50,8 +50,8 @@ public class BugAnnotations {
                 "java.lang.RuntimeException: java.lang.ArrayIndexOutOfBoundsException: *");
         REPLACEMENTS.put(Pattern.compile("java.lang.ArrayIndexOutOfBoundsException: [0-9-]+"),
                 "java.lang.ArrayIndexOutOfBoundsException: *");
-        REPLACEMENTS.put(Pattern.compile("org.apache.poi.openxml4j.exceptions.InvalidOperationException: Can't open the specified file: '[A-za-z0-9._/-]+'"),
-                "org.apache.poi.openxml4j.exceptions.InvalidOperationException: Can't open the specified file: *");
+        REPLACEMENTS.put(Pattern.compile("o.a.p.openxml4j.exceptions.InvalidOperationException: Can't open the specified file: '[A-za-z0-9._/-]+'"),
+                "o.a.p.openxml4j.exceptions.InvalidOperationException: Can't open the specified file: *");
         REPLACEMENTS.put(Pattern.compile("org.junit.AssumptionViolatedException: File " + FILE_PATTERN + " excluded because it is unsupported old Excel format"),
                 "org.junit.AssumptionViolatedException: File * excluded because it is unsupported old Excel format");
         REPLACEMENTS.put(Pattern.compile("org.opentest4j.TestAbortedException: Assumption failed: File " + FILE_PATTERN + " excluded because it is unsupported old Excel format"),
@@ -68,8 +68,8 @@ public class BugAnnotations {
                 "org.junit.AssumptionViolatedException: File * excluded because it is actually a PDF/RTF file");
         REPLACEMENTS.put(Pattern.compile("org.junit.AssumptionViolatedException: File " + FILE_PATTERN + " excluded because it is password-encrypted"),
                 "org.junit.AssumptionViolatedException: File * excluded because it is password-encrypted");
-        REPLACEMENTS.put(Pattern.compile("org.apache.poi.hslf.exceptions.CorruptPowerPointFileException: The Current User stream must be at least \\d+ bytes long, but was only \\d+"),
-                "org.apache.poi.hslf.exceptions.CorruptPowerPointFileException: The Current User stream must be at least * bytes long, but was only *");
+        REPLACEMENTS.put(Pattern.compile("o.a.p.hslf.exceptions.CorruptPowerPointFileException: The Current User stream must be at least \\d+ bytes long, but was only \\d+"),
+                "o.a.p.hslf.exceptions.CorruptPowerPointFileException: The Current User stream must be at least * bytes long, but was only *");
         REPLACEMENTS.put(Pattern.compile("java.lang.IllegalArgumentException: Position \\d+ past the end of the file"),
                 "java.lang.IllegalArgumentException: Position * past the end of the file");
         REPLACEMENTS.put(Pattern.compile("java.io.IOException: Block count \\d+ is too high. POI maximum is 65535."),
@@ -86,12 +86,12 @@ public class BugAnnotations {
                 "java.lang.IndexOutOfBoundsException: Index * out-of-bounds for length *");
         REPLACEMENTS.put(Pattern.compile("Uncompressed size: \\d+, Raw/compressed size: \\d+, ratio: [\\d.,]+\\s*\n?\\s*Limits: MIN_INFLATE_RATIO: [\\d.,]+, Entry: .*"),
                 "Uncompressed size: *, Raw/compressed size: *, ratio: * Limits: MIN_INFLATE_RATIO: *, Entry: *");
-        REPLACEMENTS.put(Pattern.compile("org.apache.poi.ooxml.POIXMLException: org.apache.poi.ooxml.POIXMLException: org.apache.xmlbeans.XmlException: "),
-                "org.apache.poi.ooxml.POIXMLException: ");
-        REPLACEMENTS.put(Pattern.compile("org.apache.poi.ooxml.POIXMLException: org.apache.poi.ooxml.POIXMLException: "),
-                "org.apache.poi.ooxml.POIXMLException: ");
-        REPLACEMENTS.put(Pattern.compile("org.apache.poi.ooxml.POIXMLException: org.apache.xmlbeans.XmlException: "),
-                "org.apache.poi.ooxml.POIXMLException: ");
+        REPLACEMENTS.put(Pattern.compile("o.a.p.ooxml.POIXMLException: org.apache.poi.ooxml.POIXMLException: org.apache.xmlbeans.XmlException: "),
+                "o.a.p.ooxml.POIXMLException: ");
+        REPLACEMENTS.put(Pattern.compile("o.a.p.ooxml.POIXMLException: org.apache.poi.ooxml.POIXMLException: "),
+                "o.a.p.ooxml.POIXMLException: ");
+        REPLACEMENTS.put(Pattern.compile("o.a.p.ooxml.POIXMLException: org.apache.xmlbeans.XmlException: "),
+                "o.a.p.ooxml.POIXMLException: ");
         REPLACEMENTS.put(Pattern.compile("java\\.io\\.EOFException: unexpected EOF - expected len: \\d+ - actual len: \\d+"),
                 "java.io.EOFException: unexpected EOF - expected len: * - actual len: *");
         REPLACEMENTS.put(Pattern.compile("java\\.lang\\.StringIndexOutOfBoundsException: String index out of range: \\d+"),
@@ -138,8 +138,8 @@ public class BugAnnotations {
                 "o.a.p.ss.formula.FormulaParseException: The column doesn't exist in table *");
         REPLACEMENTS.put(Pattern.compile("o.a.p.ss.formula.FormulaParseException: Illegal table name: .*"),
                 "o.a.p.ss.formula.FormulaParseException: Illegal table name: *");
-        REPLACEMENTS.put(Pattern.compile("org.apache.poi.ss.formula.FormulaParseException: Illegal table name: .*"),
-                "org.apache.poi.ss.formula.FormulaParseException: Illegal table name: *");
+        REPLACEMENTS.put(Pattern.compile("o.a.p.ss.formula.FormulaParseException: Illegal table name: .*"),
+                "o.a.p.ss.formula.FormulaParseException: Illegal table name: *");
         REPLACEMENTS.put(Pattern.compile("java.lang.IllegalArgumentException: Cannot access 0-based index \\d+ in point-array with \\d+ items"),
                 "java.lang.IllegalArgumentException: Cannot access 0-based index * in point-array with * items");
         REPLACEMENTS.put(Pattern.compile("org.opentest4j.TestAbortedException: Assumption failed: File .* excluded because the Zip file is incomplete"),
@@ -150,6 +150,8 @@ public class BugAnnotations {
                 "org.opentest4j.TestAbortedException: Assumption failed: File * excluded because it is password-encrypted");
         REPLACEMENTS.put(Pattern.compile("java.lang.IllegalStateException: Failed to evaluate cell: .*?, value: .*"),
                 "java.lang.IllegalStateException: Failed to evaluate cell: *, value: *");
+        REPLACEMENTS.put(Pattern.compile("o.a.p.util.RecordFormatException: Tried to allocate an array of length [\\d,.]+, but the maximum length for this record type is .*"),
+                "o.a.p.util.RecordFormatException: Tried to allocate an array of length *, but the maximum length for this record type is *");
     }
 
     public static String getReplacement(String exception) {
