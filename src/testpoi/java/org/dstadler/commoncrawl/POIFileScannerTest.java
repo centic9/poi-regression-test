@@ -41,7 +41,7 @@ public class POIFileScannerTest {
     @Test
     public void test() throws IOException {
         Collection<Map.Entry<String, FileHandler>> scan = POIFileScanner.scan(ROOT_DIR);
-        assertEquals(3, scan.size(), "There are 3 files in the src/testpoi/resources directory");
+        assertEquals(4, scan.size(), "There are 4 files in the src/testpoi/resources directory");
     }
 
     @Test
