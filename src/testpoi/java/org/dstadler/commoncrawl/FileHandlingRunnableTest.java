@@ -1,9 +1,12 @@
 package org.dstadler.commoncrawl;
 
+import org.apache.commons.lang3.JavaVersion;
+import org.apache.commons.lang3.SystemUtils;
 import org.apache.poi.stress.FileHandler;
 import org.apache.poi.stress.OPCFileHandler;
 import org.apache.poi.stress.XSLFFileHandler;
 import org.apache.poi.stress.XSSFFileHandler;
+import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
@@ -132,8 +135,13 @@ class FileHandlingRunnableTest {
         assertTrue(latch.await(5, TimeUnit.SECONDS));
 
         try (StringWriter writer = new StringWriter()) {
-            FileHandlingRunnable.stopThread(writer, called::incrementAndGet, "somefile",
-                    t, null);
+            try {
+                FileHandlingRunnable.stopThread(writer, called::incrementAndGet, "somefile",
+                        t, null);
+            } catch (UnsupportedOperationException e) {
+                Assumptions.assumeFalse(SystemUtils.isJavaVersionAtLeast(JavaVersion.JAVA_21),
+                        "Thread.stop() throws in JDK 21 and newer: " + e);
+            }
 
             assertEquals(1, called.get());
             writer.flush();
