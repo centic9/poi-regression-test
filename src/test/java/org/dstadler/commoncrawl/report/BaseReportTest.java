@@ -50,7 +50,7 @@ public class BaseReportTest extends DatabaseBase {
             // errors are only logged now: fail("Should catch exception because file does not exist");
 
             access.startTransaction();
-            access.getEm().remove(new POIStatus("testfile" + 1));
+            access.getEm().remove(access.getStatus("testfile" + 1));
             access.commitTransaction();
 
             File file = File.createTempFile("BaseReportTest", ".tst");
