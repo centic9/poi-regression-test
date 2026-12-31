@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -71,6 +72,25 @@ public class VelocityUtilsTest {
             // expected...
         } finally {
             assertTrue(dir.delete());
+        }
+    }
+
+    @Test
+    public void testRenderUsesUtf8() throws Exception {
+        File file = File.createTempFile("VelocityUtils", ".test");
+        try {
+            assertTrue(file.delete());
+
+            Map<String,Object> context = new HashMap<>();
+            context.put("message", "Grüße 世界");
+
+            VelocityUtils.render(context, "unicode.vm", file);
+
+            assertTrue(file.exists());
+            String content = FileUtils.readFileToString(file, StandardCharsets.UTF_8);
+            assertTrue(content.contains("Grüße 世界"), "Had: " + content);
+        } finally {
+            assertTrue(!file.exists() || file.delete());
         }
     }
 
