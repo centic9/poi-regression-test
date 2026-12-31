@@ -225,6 +225,13 @@ test {
     useJUnitPlatform()
 }
 
+// allow to exclude tests which need the corpus and might fail if there is a directory "../download",
+// but not the full corpus
+tasks.register('simpleTest', Test) {
+    exclude 'org/dstadler/commoncrawl/report/BaseReportTest.class'
+    exclude 'org/dstadler/commoncrawl/SampleFileTest.class'
+}
+
 jacoco {
     toolVersion = '0.8.16'
 }
