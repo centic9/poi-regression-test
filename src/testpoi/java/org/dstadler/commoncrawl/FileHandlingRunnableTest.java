@@ -8,9 +8,9 @@ import org.apache.poi.stress.XSLFFileHandler;
 import org.apache.poi.stress.XSSFFileHandler;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.util.concurrent.CountDownLatch;
@@ -20,8 +20,11 @@ import java.util.concurrent.atomic.AtomicInteger;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 class FileHandlingRunnableTest {
+    public static final File ROOT_DIR = new File("../download");
+
 	@BeforeAll
 	static void setUpClass() throws IOException {
 		LoggingUtils.configureLog4j2();
@@ -72,14 +75,18 @@ class FileHandlingRunnableTest {
                 "The file should have failed, but count of failed files did not match");
     }
 
-	@Disabled("Only works when test-corpus is available")
     @Test
     void testCorpusFile() {
+        assumeTrue(ROOT_DIR.exists(),
+                "Need the corpus available at " + ROOT_DIR);
+        assumeTrue(ROOT_DIR.isDirectory(),
+                "Need a corpus-directory available at " + ROOT_DIR);
+
         FileHandler handler = new XSLFFileHandler();
         FileHandlingRunnable runnable = new FileHandlingRunnable(0,
                 // simply run with any file so we check that no exception is
                 // reported even if processing the file fails
-                "/opt/CommonCrawl/download/binaries.templates.cdn.office.net_support_templates_fr-fr_tf56227732_win32.potx",
+                "../download/binaries.templates.cdn.office.net_support_templates_fr-fr_tf56227732_win32.potx",
                 handler, new StringWriter(), null);
         runnable.run();
     }
